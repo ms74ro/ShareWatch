@@ -16,6 +16,7 @@ More screenshots (English and Romanian, light theme, made-up data) are in [docs/
 - **Monitoring tab**: the computers connected right now. Right-click one to disconnect or block it.
 - **Shared folders**: choose which shares are monitored. Share a new folder or stop sharing one directly from the app.
 - **Hide administrative shares** (C$, ADMIN$ etc.) from the lists and tray menu. On by default.
+- **White list**: listed computers cause no popup and no sound; their accesses are still shown and logged. Stored in `allowlist.txt`, editable in Options, in the file, or by right-click in Monitoring. The block list takes precedence.
 - **Block list**: listed computers are disconnected as soon as they connect. Stored in `blocklist.txt`, editable in the app or in the file.
 - **Optional Windows Firewall blocking**: one inbound rule (`ShareWatch - blocare SMB`) blocks TCP 139/445 from blocked IPs.
 - **History**: access log in `acces_foldere.log`.
@@ -137,7 +138,7 @@ It saves one PNG per tab plus two notifications (a normal one and one for a bloc
 | `source/Tray.cs` | Tray icon, menu, monitoring loop |
 | `source/Toast.cs` | Notification window |
 | `source/ShareDialog.cs` | Share / stop sharing a folder |
-| `source/BlockList.cs` | Block list |
+| `source/BlockList.cs` | Block list and white list |
 | `source/Firewall.cs` | Windows Firewall rule |
 | `source/Support.cs` | Translations and helpers |
 | `source/Demo.cs` | Made-up data and screenshots (test build only) |

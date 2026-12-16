@@ -1,4 +1,6 @@
-// Lista de blocare: fisierul extern blocklist.txt (langa exe). Calculatoarele din lista sunt deconectate imediat.
+// Liste de calculatoare in fisiere externe (langa exe):
+//   blocklist.txt - calculatoarele din lista sunt deconectate imediat
+//   allowlist.txt - lista alba: fara notificare si sunet (accesarile raman in jurnal)
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,7 +8,7 @@ using System.Text;
 
 namespace ShareWatch
 {
-    static class BlockList
+    class PcList
     {
         public class Entry
         {
@@ -15,27 +17,40 @@ namespace ShareWatch
             public string Line;       // linia originala (pentru stergere)
         }
 
-        static readonly object gate = new object();
-        static List<Entry> entries = new List<Entry>();
-        static DateTime stamp = DateTime.MinValue;
-        static long len = -2;
-        public static volatile int Version;   // creste la fiecare reincarcare (fereastra stie cand sa reafiseze)
+        public static readonly PcList Blocked = new PcList("blocklist.txt", BlockHeader);
+        public static readonly PcList Allowed = new PcList("allowlist.txt", AllowHeader);
 
-        public static string FilePath { get { return Path.Combine(Settings.Dir, "blocklist.txt"); } }
+        readonly string fileName, header;
+        PcList(string fileName, string header) { this.fileName = fileName; this.header = header; }
 
-        const string Header =
+        readonly object gate = new object();
+        List<Entry> entries = new List<Entry>();
+        DateTime stamp = DateTime.MinValue;
+        long len = -2;
+        public volatile int Version;   // creste la fiecare reincarcare (fereastra stie cand sa reafiseze)
+
+        public string FilePath { get { return Path.Combine(Settings.Dir, fileName); } }
+
+        const string BlockHeader =
 "# ShareWatch - block list\r\n" +
 "# One computer per line: its IP address and/or computer name, separated by spaces.\r\n" +
 "# Text after # is a comment. Blocked computers are disconnected as soon as they connect.\r\n" +
 "# Example:\r\n" +
 "#   192.168.1.50 PC-NAME   # reason\r\n";
 
-        public static int Count { get { lock (gate) return entries.Count; } }
+        const string AllowHeader =
+"# ShareWatch - white list\r\n" +
+"# One computer per line: its IP address and/or computer name, separated by spaces.\r\n" +
+"# Text after # is a comment. These computers cause no notification and no sound (still logged).\r\n" +
+"# Example:\r\n" +
+"#   192.168.1.20 PC-NAME   # reason\r\n";
 
-        public static List<Entry> Entries { get { lock (gate) return new List<Entry>(entries); } }
+        public int Count { get { lock (gate) return entries.Count; } }
+
+        public List<Entry> Entries { get { lock (gate) return new List<Entry>(entries); } }
 
         // apelat de monitor la fiecare ciclu: reincarca fisierul doar daca s-a schimbat
-        public static void ReloadIfChanged()
+        public void ReloadIfChanged()
         {
             lock (gate)
             {
@@ -76,9 +91,9 @@ namespace ShareWatch
             return !string.IsNullOrEmpty(value) && value != "?" && string.Equals(token, value, StringComparison.OrdinalIgnoreCase);
         }
 
-        public static bool Match(string raw, Peer p)
+        public bool Match(string raw, Peer p)
         {
-            if (!Settings.BlockEnabled) return false;
+            if (this == Blocked && !Settings.BlockEnabled) return false;
             string r = raw == null ? null : raw.TrimStart('\\');
             lock (gate)
             {
@@ -89,12 +104,12 @@ namespace ShareWatch
             return false;
         }
 
-        static void EnsureFile()
+        void EnsureFile()
         {
-            if (!File.Exists(FilePath)) File.WriteAllText(FilePath, Header, new UTF8Encoding(false));
+            if (!File.Exists(FilePath)) File.WriteAllText(FilePath, header, new UTF8Encoding(false));
         }
 
-        public static void OpenFileInEditor()
+        public void OpenFileInEditor()
         {
             try
             {
@@ -105,7 +120,7 @@ namespace ShareWatch
         }
 
         // adauga o linie: "token1 token2   # comentariu"
-        public static bool Add(string tokens, string comment)
+        public bool Add(string tokens, string comment)
         {
             lock (gate)
             {
@@ -124,7 +139,7 @@ namespace ShareWatch
             return true;
         }
 
-        public static bool Remove(Entry e)
+        public bool Remove(Entry e)
         {
             lock (gate)
             {

@@ -161,9 +161,9 @@ namespace ShareWatch
         CheckBox chkNotify, chkLocal, chkAuto, chkSound, chkBlock, chkNotifyBlocked, chkFirewall, chkHideAdmin, chkTrayClick;
         List<L.LangFile> langFiles = new List<L.LangFile>();
         Label lblFirewall;
-        ListView lvBlock;
-        TextBox txtBlock;
-        int blockVersion = -1;
+        ListView lvBlock, lvAllow;
+        TextBox txtBlock, txtAllow;
+        int blockVersion = -1, allowVersion = -1;
         NumericUpDown numToast, numCool;
         ComboBox cbTheme, cbLang;
         bool loadingOpt;
@@ -431,7 +431,8 @@ namespace ShareWatch
             else if (current == TabHistory) CheckHistoryChanged();
             else if (current == TabOptions)
             {
-                if (BlockList.Version != blockVersion) LoadBlockList();   // fisierul a fost editat din afara
+                if (PcList.Blocked.Version != blockVersion) LoadBlockList();   // fisierul a fost editat din afara
+                if (PcList.Allowed.Version != allowVersion) LoadAllowList();
                 if (lblFirewall.Text != FirewallBlock.Status && FirewallBlock.Status.Length > 0) lblFirewall.Text = FirewallBlock.Status;
             }
         }
@@ -465,7 +466,9 @@ namespace ShareWatch
             miDisc.Click += delegate { DisconnectSelected(); };
             ToolStripMenuItem miBlock = new ToolStripMenuItem(L.T("Blochează calculatorul"));
             miBlock.Click += delegate { BlockSelected(); };
-            RowMenu(lvConn, miDisc, miBlock);
+            ToolStripMenuItem miAllow = new ToolStripMenuItem(L.T("Adaugă în lista albă"));
+            miAllow.Click += delegate { AllowSelected(); };
+            RowMenu(lvConn, miDisc, miBlock, miAllow);
 
             lvFiles = NewList(new string[] { "Utilizator", "Calculator (PC)", "IP", "Partajare", "Fișier / folder deschis" }, new int[] { 150, 170, 130, 120, 500 });
             lblFiles = Header("", S(26));
@@ -506,10 +509,9 @@ namespace ShareWatch
             Fill(lvFiles, fr, null, ref sigFiles);
         }
 
-        void BlockSelected()
+        // pe fiecare calculator selectat: IP-ul si numele (cand le stim), pe aceeasi linie din fisierul listei
+        void SelectedComputers(List<string> lines, List<string> names)
         {
-            // pe fiecare calculator: IP-ul si numele (cand le stim), pe aceeasi linie din blocklist.txt
-            List<string> lines = new List<string>(), names = new List<string>();
             HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (ListViewItem it in lvConn.SelectedItems)
             {
@@ -523,6 +525,24 @@ namespace ShareWatch
                 lines.Add(string.Join(" ", toks.ToArray()));
                 names.Add(Host(c.Peer, c.Raw) + " (" + Ip(c.Peer) + ")");
             }
+        }
+
+        void AllowSelected()
+        {
+            List<string> lines = new List<string>(), names = new List<string>();
+            SelectedComputers(lines, names);
+            List<string> added = new List<string>();
+            for (int i = 0; i < lines.Count; i++)
+                if (AddAllowEntry(lines[i], L.F("adăugat din Monitorizare {0}", DateTime.Now.ToString("yyyy-MM-dd HH:mm")))) added.Add(names[i]);
+            if (added.Count > 0)
+                MessageBox.Show(this, L.F("Adăugat în lista albă:\r\n{0}\r\n\r\nNu vor mai apărea notificări pentru aceste calculatoare.", string.Join("\r\n", added.ToArray())),
+                    "ShareWatch", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        void BlockSelected()
+        {
+            List<string> lines = new List<string>(), names = new List<string>();
+            SelectedComputers(lines, names);
             if (lines.Count == 0) return;
             if (MessageBox.Show(this, L.F("Blochezi:\r\n{0}\r\n\r\nCalculatorul este deconectat acum și la fiecare încercare de conectare, până îl ștergi din lista de blocare (Opțiuni).",
                     string.Join("\r\n", names.ToArray())), "ShareWatch", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
@@ -880,9 +900,97 @@ namespace ShareWatch
             test.Click += delegate { app.TestToast(); };
 
             p.Controls.AddRange(new Control[] { chkNotify, chkSound, chkLocal, chkHideAdmin, chkAuto, chkTrayClick, r1, r2, r3, test });
+            BuildAllowList(p);
             BuildBlockList(p);
             p.Controls.Add(note);
             page.Controls.Add(p);
+        }
+
+        // ------------------------------------------------------------ lista alba (in Optiuni)
+        void BuildAllowList(FlowLayoutPanel p)
+        {
+            Label head = new Label { Text = L.T("Listă albă (fără notificare și sunet)"), AutoSize = true, Tag = "head", Font = new Font("Segoe UI", 10f, FontStyle.Bold), Margin = new Padding(3, S(18), 3, 3) };
+
+            lvAllow = NewList(new string[] { "Calculator (IP și/sau nume)", "Comentariu" }, new int[] { 260, 340 });
+            lvAllow.Dock = DockStyle.None;
+            lvAllow.Size = new Size(S(640), S(110));
+            lvAllow.HeaderStyle = ColumnHeaderStyle.Nonclickable;
+
+            FlowLayoutPanel row = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+            txtAllow = new TextBox { Width = S(260), Margin = new Padding(3, S(4), 3, 3) };
+            Button bAdd = new Button { Text = L.T("Adaugă"), AutoSize = true };
+            Button bDel = new Button { Text = L.T("Șterge selectate"), AutoSize = true };
+            Button bFile = new Button { Text = L.T("Deschide fișierul"), AutoSize = true };
+            row.Controls.AddRange(new Control[] { txtAllow, bAdd, bDel, bFile });
+            Label hint = new Label
+            {
+                AutoSize = false, Width = S(800), Height = S(40), Tag = "muted",
+                Text = L.T("IP și/sau nume de calculator, separate prin spațiu. Accesările lor rămân în Istoric. Lista e salvată în allowlist.txt, lângă executabil. Lista de blocare are prioritate.")
+            };
+
+            EventHandler add = delegate { if (AddAllowEntry(txtAllow.Text, L.F("adăugat manual {0}", DateTime.Now.ToString("yyyy-MM-dd HH:mm")))) txtAllow.Text = ""; };
+            bAdd.Click += add;
+            txtAllow.KeyDown += delegate(object o, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; add(o, EventArgs.Empty); } };
+            bDel.Click += delegate { RemoveAllowEntries(); };
+            bFile.Click += delegate { PcList.Allowed.OpenFileInEditor(); };
+            ToolStripMenuItem miRemove = new ToolStripMenuItem(L.T("Șterge din lista albă"));
+            miRemove.Click += delegate { RemoveAllowEntries(); };
+            RowMenu(lvAllow, miRemove);
+            lvAllow.KeyDown += delegate(object o, KeyEventArgs e) { if (e.KeyCode == Keys.Delete) RemoveAllowEntries(); };
+
+            p.Controls.AddRange(new Control[] { head, lvAllow, row, hint });
+        }
+
+        void LoadAllowList()
+        {
+            PcList.Allowed.ReloadIfChanged();
+            allowVersion = PcList.Allowed.Version;
+            FillPcList(lvAllow, PcList.Allowed);
+        }
+
+        static void FillPcList(ListView lv, PcList list)
+        {
+            lv.BeginUpdate();
+            lv.Items.Clear();
+            foreach (PcList.Entry e in list.Entries)
+            {
+                ListViewItem it = new ListViewItem(new string[] { string.Join(" ", e.Tokens), e.Comment });
+                it.Tag = e;
+                lv.Items.Add(it);
+            }
+            lv.EndUpdate();
+        }
+
+        bool AddAllowEntry(string text, string comment)
+        {
+            string t = (text ?? "").Replace("#", " ").Trim();
+            if (t.Length == 0) return false;
+            PcList.Allowed.ReloadIfChanged();
+            foreach (string tok in t.Split(new char[] { ' ', '\t', ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string k = tok.TrimStart('\\');
+                if (AlreadyListed(PcList.Allowed, k))
+                {
+                    MessageBox.Show(this, L.F("„{0}” este deja în lista albă.", k), "ShareWatch", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return false;
+                }
+            }
+            if (!PcList.Allowed.Add(t, comment))
+            {
+                MessageBox.Show(this, L.T("Nu am putut scrie fișierul allowlist.txt."), "ShareWatch", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            LoadAllowList();
+            return true;
+        }
+
+        void RemoveAllowEntries()
+        {
+            if (lvAllow.SelectedItems.Count == 0) return;
+            List<PcList.Entry> sel = new List<PcList.Entry>();
+            foreach (ListViewItem it in lvAllow.SelectedItems) sel.Add((PcList.Entry)it.Tag);
+            foreach (PcList.Entry e in sel) PcList.Allowed.Remove(e);
+            LoadAllowList();
         }
 
         // ------------------------------------------------------------ lista de blocare (in Optiuni)
@@ -912,7 +1020,7 @@ namespace ShareWatch
             bAdd.Click += delegate { AddBlockEntry(txtBlock.Text, L.F("adăugat manual {0}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"))); };
             txtBlock.KeyDown += delegate(object o, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddBlockEntry(txtBlock.Text, L.F("adăugat manual {0}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"))); } };
             bDel.Click += delegate { RemoveBlockEntries(); };
-            bFile.Click += delegate { BlockList.OpenFileInEditor(); };
+            bFile.Click += delegate { PcList.Blocked.OpenFileInEditor(); };
             ToolStripMenuItem miUnblock = new ToolStripMenuItem(L.T("Șterge din listă (deblochează)"));
             miUnblock.Click += delegate { RemoveBlockEntries(); };
             RowMenu(lvBlock, miUnblock);
@@ -947,17 +1055,9 @@ namespace ShareWatch
 
         void LoadBlockList()
         {
-            BlockList.ReloadIfChanged();
-            blockVersion = BlockList.Version;
-            lvBlock.BeginUpdate();
-            lvBlock.Items.Clear();
-            foreach (BlockList.Entry e in BlockList.Entries)
-            {
-                ListViewItem it = new ListViewItem(new string[] { string.Join(" ", e.Tokens), e.Comment });
-                it.Tag = e;
-                lvBlock.Items.Add(it);
-            }
-            lvBlock.EndUpdate();
+            PcList.Blocked.ReloadIfChanged();
+            blockVersion = PcList.Blocked.Version;
+            FillPcList(lvBlock, PcList.Blocked);
         }
 
         // true = adaugat; refuza calculatorul local (te-ai bloca singur din propriile partajari)
@@ -973,13 +1073,13 @@ namespace ShareWatch
                     MessageBox.Show(this, L.F("„{0}” este chiar acest calculator și nu poate fi blocat.", k), "ShareWatch", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return false;
                 }
-                if (AlreadyListed(k))
+                if (AlreadyListed(PcList.Blocked, k))
                 {
                     MessageBox.Show(this, L.F("„{0}” este deja în lista de blocare.", k), "ShareWatch", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return false;
                 }
             }
-            if (!BlockList.Add(t, comment))
+            if (!PcList.Blocked.Add(t, comment))
             {
                 MessageBox.Show(this, L.T("Nu am putut scrie fișierul blocklist.txt."), "ShareWatch", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
@@ -989,9 +1089,9 @@ namespace ShareWatch
             return true;
         }
 
-        static bool AlreadyListed(string k)
+        static bool AlreadyListed(PcList list, string k)
         {
-            foreach (BlockList.Entry e in BlockList.Entries)
+            foreach (PcList.Entry e in list.Entries)
                 foreach (string t in e.Tokens)
                     if (string.Equals(t, k, StringComparison.OrdinalIgnoreCase)) return true;
             return false;
@@ -1000,9 +1100,9 @@ namespace ShareWatch
         void RemoveBlockEntries()
         {
             if (lvBlock.SelectedItems.Count == 0) return;
-            List<BlockList.Entry> sel = new List<BlockList.Entry>();
-            foreach (ListViewItem it in lvBlock.SelectedItems) sel.Add((BlockList.Entry)it.Tag);
-            foreach (BlockList.Entry e in sel) BlockList.Remove(e);
+            List<PcList.Entry> sel = new List<PcList.Entry>();
+            foreach (ListViewItem it in lvBlock.SelectedItems) sel.Add((PcList.Entry)it.Tag);
+            foreach (PcList.Entry e in sel) PcList.Blocked.Remove(e);
             LoadBlockList();
         }
 
@@ -1028,6 +1128,7 @@ namespace ShareWatch
             chkFirewall.Checked = Settings.BlockFirewall;
             lblFirewall.Text = FirewallBlock.Status;
             LoadBlockList();
+            LoadAllowList();
             loadingOpt = false;
         }
 

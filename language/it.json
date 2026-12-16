@@ -1,6 +1,6 @@
 {
   "_name": "Italiano",
-  "_info": "ShareWatch 0.7.0 - Italiano translation. Keys are the Romanian texts; translate only the values.",
+  "_info": "ShareWatch 0.8.0 - Italiano translation. Keys are the Romanian texts; translate only the values.",
   "Monitorizare": "Monitoraggio",
   "Istoric": "Cronologia",
   "Opțiuni": "Opzioni",
@@ -149,5 +149,13 @@
   "Alege un folder care există.": "Scegli una cartella esistente.",
   "Folderul trebuie să fie pe acest calculator, nu în rețea.": "La cartella deve trovarsi su questo computer, non in rete.",
   "Numele partajării trebuie să aibă între 1 și 80 de caractere.": "Il nome della condivisione deve avere da 1 a 80 caratteri.",
-  "Numele partajării conține caractere nepermise: \\ / [ ] : | < > + = ; , ? * \"": "Il nome della condivisione contiene caratteri non consentiti: \\ / [ ] : | < > + = ; , ? * \""
+  "Numele partajării conține caractere nepermise: \\ / [ ] : | < > + = ; , ? * \"": "Il nome della condivisione contiene caratteri non consentiti: \\ / [ ] : | < > + = ; , ? * \"",
+  "Adaugă în lista albă": "Aggiungi alla lista bianca",
+  "Listă albă (fără notificare și sunet)": "Lista bianca (senza notifica e suono)",
+  "IP și/sau nume de calculator, separate prin spațiu. Accesările lor rămân în Istoric. Lista e salvată în allowlist.txt, lângă executabil. Lista de blocare are prioritate.": "IP e/o nome del computer, separati da spazi. I loro accessi restano nella cronologia. La lista è salvata in allowlist.txt accanto all'eseguibile. La lista di blocco ha la priorità.",
+  "Șterge din lista albă": "Rimuovi dalla lista bianca",
+  "adăugat din Monitorizare {0}": "aggiunto dal monitoraggio {0}",
+  "Adăugat în lista albă:\r\n{0}\r\n\r\nNu vor mai apărea notificări pentru aceste calculatoare.": "Aggiunto alla lista bianca:\r\n{0}\r\n\r\nPer questi computer non appariranno più notifiche.",
+  "„{0}” este deja în lista albă.": "«{0}» è già nella lista bianca.",
+  "Nu am putut scrie fișierul allowlist.txt.": "Impossibile scrivere il file allowlist.txt."
 }

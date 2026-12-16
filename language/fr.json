@@ -1,6 +1,6 @@
 {
   "_name": "Français",
-  "_info": "ShareWatch 0.7.0 - Français translation. Keys are the Romanian texts; translate only the values.",
+  "_info": "ShareWatch 0.8.0 - Français translation. Keys are the Romanian texts; translate only the values.",
   "Monitorizare": "Surveillance",
   "Istoric": "Historique",
   "Opțiuni": "Options",
@@ -149,5 +149,13 @@
   "Alege un folder care există.": "Choisissez un dossier existant.",
   "Folderul trebuie să fie pe acest calculator, nu în rețea.": "Le dossier doit se trouver sur cet ordinateur, pas sur le réseau.",
   "Numele partajării trebuie să aibă între 1 și 80 de caractere.": "Le nom du partage doit comporter entre 1 et 80 caractères.",
-  "Numele partajării conține caractere nepermise: \\ / [ ] : | < > + = ; , ? * \"": "Le nom du partage contient des caractères non autorisés : \\ / [ ] : | < > + = ; , ? * \""
+  "Numele partajării conține caractere nepermise: \\ / [ ] : | < > + = ; , ? * \"": "Le nom du partage contient des caractères non autorisés : \\ / [ ] : | < > + = ; , ? * \"",
+  "Adaugă în lista albă": "Ajouter à la liste blanche",
+  "Listă albă (fără notificare și sunet)": "Liste blanche (sans notification ni son)",
+  "IP și/sau nume de calculator, separate prin spațiu. Accesările lor rămân în Istoric. Lista e salvată în allowlist.txt, lângă executabil. Lista de blocare are prioritate.": "IP et/ou nom d'ordinateur, séparés par des espaces. Leurs accès restent dans l'historique. La liste est enregistrée dans allowlist.txt, à côté de l'exécutable. La liste de blocage est prioritaire.",
+  "Șterge din lista albă": "Retirer de la liste blanche",
+  "adăugat din Monitorizare {0}": "ajouté depuis la surveillance {0}",
+  "Adăugat în lista albă:\r\n{0}\r\n\r\nNu vor mai apărea notificări pentru aceste calculatoare.": "Ajouté à la liste blanche :\r\n{0}\r\n\r\nIl n'y aura plus de notifications pour ces ordinateurs.",
+  "„{0}” este deja în lista albă.": "« {0} » est déjà dans la liste blanche.",
+  "Nu am putut scrie fișierul allowlist.txt.": "Impossible d'écrire le fichier allowlist.txt."
 }

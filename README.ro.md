@@ -16,6 +16,7 @@ Alte capturi (în engleză și română, temă luminoasă, date fictive) sunt î
 - **Tab Monitorizare**: calculatoarele conectate acum. Clic dreapta pe unul pentru a-l deconecta sau bloca.
 - **Foldere partajate**: alegi ce partajări sunt monitorizate. Poți partaja un folder nou sau opri o partajare direct din aplicație.
 - **Ascunde partajările administrative** (C$, ADMIN$ etc.) din liste și din meniul tray. Activat implicit.
+- **Listă albă**: calculatoarele din listă nu declanșează notificarea popup și nici sunetul; accesările lor rămân afișate și în jurnal. Salvată în `allowlist.txt`, editabilă din Opțiuni, direct în fișier sau prin clic dreapta în Monitorizare. Lista de blocare are prioritate.
 - **Listă de blocare**: calculatoarele din listă sunt deconectate imediat ce se conectează. Salvată în `blocklist.txt`, editabilă din aplicație sau direct în fișier.
 - **Blocare opțională în Windows Firewall**: o regulă de intrare (`ShareWatch - blocare SMB`) blochează TCP 139/445 de la IP-urile blocate.
 - **Istoric**: jurnalul accesărilor în `acces_foldere.log`.
@@ -137,7 +138,7 @@ Salvează câte un PNG pentru fiecare tab și pentru două notificări (una obi�
 | `source/Tray.cs` | Iconița din tray, meniul, bucla de monitorizare |
 | `source/Toast.cs` | Fereastra de notificare |
 | `source/ShareDialog.cs` | Partajare / oprire partajare folder |
-| `source/BlockList.cs` | Lista de blocare |
+| `source/BlockList.cs` | Lista de blocare și lista albă |
 | `source/Firewall.cs` | Regula din Windows Firewall |
 | `source/Support.cs` | Traduceri și funcții ajutătoare |
 | `source/Demo.cs` | Date fictive și capturi (doar în varianta de test) |

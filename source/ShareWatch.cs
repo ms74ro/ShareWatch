@@ -24,14 +24,14 @@ using System.Windows.Forms;
 // Fara URL in informatiile de versiune (scos in 0.7.3). Detectia Microsoft Trojan:Win32/Wacatac.C!ml
 // de pe VirusTotal apare si dispare de la o compilare la alta (si fara URL, la 0.7.4). Linkul e in Despre.
 [assembly: AssemblyCopyright("by ms74ro & Claude")]
-[assembly: AssemblyVersion("0.7.5.0")]
-[assembly: AssemblyFileVersion("0.7.5.0")]
+[assembly: AssemblyVersion("0.8.0.0")]
+[assembly: AssemblyFileVersion("0.8.0.0")]
 
 namespace ShareWatch
 {
     static class AppInfo
     {
-        public const string Version = "0.7.5";
+        public const string Version = "0.8.0";
         public const string RepoUrl = "https://github.com/ms74ro/ShareWatch";
         // Istoricul versiunilor e in CHANGELOG.md (nu mai e inclus in exe).
         // Cand proiectul ajunge pe GitHub, pune aici adresa fisierului; daca e completata, linkul din Despre o foloseste.
@@ -683,9 +683,10 @@ namespace ShareWatch
 
         void EnforceBlockList()
         {
-            BlockList.ReloadIfChanged();
+            PcList.Blocked.ReloadIfChanged();
+            PcList.Allowed.ReloadIfChanged();
             FirewallBlock.Tick();
-            if (!Settings.BlockEnabled || BlockList.Count == 0) return;
+            if (!Settings.BlockEnabled || PcList.Blocked.Count == 0) return;
             int err;
             List<NetApi.SESSION_INFO_10> ses = NetApi.Sessions(out err);
             if (ses == null) return;
@@ -694,7 +695,7 @@ namespace ShareWatch
                 if (string.IsNullOrEmpty(s.cname)) continue;
                 Peer p = Resolver.Cached(s.cname);
                 if (p == null) Resolver.Prefetch(s.cname);   // numele va fi cunoscut la ciclul urmator
-                if (BlockList.Match(s.cname, p)) Kick(s.cname, s.username, p);
+                if (PcList.Blocked.Match(s.cname, p)) Kick(s.cname, s.username, p);
             }
         }
 
@@ -736,7 +737,7 @@ namespace ShareWatch
                 Resolver.ResolveAsync(ci.Raw, delegate(Peer p)
                 {
                     ci.Peer = p;
-                    if (BlockList.Match(ci.Raw, p)) return;   // va fi deconectat (vezi EnforceBlockList)
+                    if (PcList.Blocked.Match(ci.Raw, p)) return;   // va fi deconectat (vezi EnforceBlockList)
                     Report(startup ? "ACTIV" : "CONECTARE", ci.Share, p, ci.User, null, !startup, true);
                 });
             }
@@ -776,7 +777,7 @@ namespace ShareWatch
                     else
                     {
                         string mraw = match.Raw;
-                        Resolver.ResolveAsync(mraw, delegate(Peer p) { if (!BlockList.Match(mraw, p)) Report("FISIER", shr, p, usr, pth, true, false); });
+                        Resolver.ResolveAsync(mraw, delegate(Peer p) { if (!PcList.Blocked.Match(mraw, p)) Report("FISIER", shr, p, usr, pth, true, false); });
                     }
                 }
                 knownFiles = curFiles;
@@ -795,6 +796,7 @@ namespace ShareWatch
             Logger.Write(kind, share, p.Host, p.Ip, user, path);
             app.Activity(kind, share, p, user, path);
             if (!toast || !Settings.Notify) return;
+            if (PcList.Allowed.Match(null, p)) return;   // lista alba: fara notificare si sunet
             string key = p.Ip + "|" + share;
             lock (lastToast)
             {

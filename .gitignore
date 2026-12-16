@@ -9,4 +9,5 @@ versiuni/
 sharewatch.ini
 acces_foldere.log
 blocklist.txt
+allowlist.txt
 *.log

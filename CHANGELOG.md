@@ -2,6 +2,9 @@
 
 All notable changes to ShareWatch are listed here, newest first.
 
+## 0.8.0
+- White list: computers on it cause no popup notification and no sound; accesses are still shown and logged. Stored in `allowlist.txt`, editable in Options or by right-click in Monitoring ("Add to white list"). The block list takes precedence.
+
 ## 0.7.5
 - The "Monitored folders" tab is now called "Shared folders".
 

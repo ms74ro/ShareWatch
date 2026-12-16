@@ -23,10 +23,10 @@ namespace ShareWatch
         // apelat de monitor la fiecare ciclu; lucrul efectiv se face in fundal
         public static void Tick()
         {
-            bool due = syncedVersion != BlockList.Version || (DateTime.Now - lastSync).TotalMinutes >= 10;   // numele se re-rezolva periodic
+            bool due = syncedVersion != PcList.Blocked.Version || (DateTime.Now - lastSync).TotalMinutes >= 10;   // numele se re-rezolva periodic
             if (!due) return;
             if (Interlocked.Exchange(ref running, 1) == 1) return;
-            int ver = BlockList.Version;
+            int ver = PcList.Blocked.Version;
             ThreadPool.QueueUserWorkItem(delegate
             {
                 try { Sync(); syncedVersion = ver; lastSync = DateTime.Now; }
@@ -62,7 +62,7 @@ namespace ShareWatch
             HashSet<string> local = new HashSet<string>();
             try { foreach (IPAddress a in Dns.GetHostAddresses(Dns.GetHostName())) local.Add(a.ToString()); } catch { }
             local.Add("127.0.0.1"); local.Add("::1");
-            foreach (BlockList.Entry e in BlockList.Entries)
+            foreach (PcList.Entry e in PcList.Blocked.Entries)
                 foreach (string tok in e.Tokens)
                 {
                     IPAddress a;

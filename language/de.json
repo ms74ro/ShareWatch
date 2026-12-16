@@ -1,6 +1,6 @@
 {
   "_name": "Deutsch",
-  "_info": "ShareWatch 0.7.0 - Deutsch translation. Keys are the Romanian texts; translate only the values.",
+  "_info": "ShareWatch 0.8.0 - Deutsch translation. Keys are the Romanian texts; translate only the values.",
   "Monitorizare": "Überwachung",
   "Istoric": "Verlauf",
   "Opțiuni": "Optionen",
@@ -149,5 +149,13 @@
   "Alege un folder care există.": "Wählen Sie einen vorhandenen Ordner.",
   "Folderul trebuie să fie pe acest calculator, nu în rețea.": "Der Ordner muss sich auf diesem Computer befinden, nicht im Netzwerk.",
   "Numele partajării trebuie să aibă între 1 și 80 de caractere.": "Der Freigabename muss 1 bis 80 Zeichen lang sein.",
-  "Numele partajării conține caractere nepermise: \\ / [ ] : | < > + = ; , ? * \"": "Der Freigabename enthält ungültige Zeichen: \\ / [ ] : | < > + = ; , ? * \""
+  "Numele partajării conține caractere nepermise: \\ / [ ] : | < > + = ; , ? * \"": "Der Freigabename enthält ungültige Zeichen: \\ / [ ] : | < > + = ; , ? * \"",
+  "Adaugă în lista albă": "Zur weißen Liste hinzufügen",
+  "Listă albă (fără notificare și sunet)": "Weiße Liste (ohne Benachrichtigung und Ton)",
+  "IP și/sau nume de calculator, separate prin spațiu. Accesările lor rămân în Istoric. Lista e salvată în allowlist.txt, lângă executabil. Lista de blocare are prioritate.": "IP und/oder Computername, durch Leerzeichen getrennt. Ihre Zugriffe bleiben im Verlauf. Die Liste wird in allowlist.txt neben der Programmdatei gespeichert. Die Sperrliste hat Vorrang.",
+  "Șterge din lista albă": "Aus der weißen Liste entfernen",
+  "adăugat din Monitorizare {0}": "aus der Überwachung hinzugefügt {0}",
+  "Adăugat în lista albă:\r\n{0}\r\n\r\nNu vor mai apărea notificări pentru aceste calculatoare.": "Zur weißen Liste hinzugefügt:\r\n{0}\r\n\r\nFür diese Computer erscheinen keine Benachrichtigungen mehr.",
+  "„{0}” este deja în lista albă.": "„{0}“ steht bereits auf der weißen Liste.",
+  "Nu am putut scrie fișierul allowlist.txt.": "Die Datei allowlist.txt konnte nicht geschrieben werden."
 }
