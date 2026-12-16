@@ -76,18 +76,18 @@ Unele programe antivirus pot semnala `ShareWatch.exe` ca suspect. O versiune mai
 - citește sesiunile SMB și poate deconecta calculatoare;
 - poate adăuga o regulă în Windows Firewall.
 
-Pe [VirusTotal](https://www.virustotal.com/gui/file/55ab4eef7eeed847c3fe917e03a539449a300ee72e529910a2dc4240c6feacb8) (versiunea 0.7.5, noiembrie 2026), 4 din 68 de motoare o semnalează. Toate cele 4 rezultate vin din analiză euristică sau de tip machine learning, nu din semnătura unui virus cunoscut:
+Pe [VirusTotal](https://www.virustotal.com/gui/file/9a172fe181a2e4c8fcd8ea733676fcb6feab26df71ce5458fa1e562e42556d16) (versiunea 0.8.0, decembrie 2026), 4 din 68 de motoare o semnalează. Toate cele 4 rezultate vin din analiză euristică sau de tip machine learning, nu din semnătura unui virus cunoscut:
 
 | Motor | Rezultat |
 |---|---|
-| Bkav Pro | W32.Malware.3E1835B4 |
 | Elastic | Malicious (high Confidence) |
 | SecureAge | Malicious |
 | Symantec | ML.Attribute.HighConfidence |
+| Trapmine | Suspicious.low.ml.score |
 
 Celelalte 64 de motoare o raportează ca fiind curată, printre ele Microsoft, BitDefender, Kaspersky, ESET-NOD32, Avast și AVG.
 
-Microsoft Defender (`Trojan:Win32/Wacatac.C!ml`) semnalează unele compilări și altele nu, cu aproape același cod: 0.7.2 și 0.7.4 (ambele retrase) au fost semnalate; 0.7.0, 0.7.1, 0.7.3 și 0.7.5 nu. Sufixul `!ml` înseamnă un model de machine learning, nu o semnătură, deci fiecare compilare nouă e evaluată de la zero. Dacă **Microsoft Defender** blochează vreodată fișierul sau îl pune în carantină, îl poți restaura din Securitate Windows → Istoricul protecției și îl poți raporta ca alertă falsă pe [pagina Microsoft de trimitere a fișierelor](https://www.microsoft.com/en-us/wdsi/filesubmission).
+Microsoft Defender (`Trojan:Win32/Wacatac.C!ml`) semnalează unele compilări și altele nu, cu aproape același cod: 0.7.2 și 0.7.4 (ambele retrase) au fost semnalate; 0.7.0, 0.7.1, 0.7.3, 0.7.5 și 0.8.0 nu. Sufixul `!ml` înseamnă un model de machine learning, nu o semnătură, deci fiecare compilare nouă e evaluată de la zero. Dacă **Microsoft Defender** blochează vreodată fișierul sau îl pune în carantină, îl poți restaura din Securitate Windows → Istoricul protecției și îl poți raporta ca alertă falsă pe [pagina Microsoft de trimitere a fișierelor](https://www.microsoft.com/en-us/wdsi/filesubmission).
 
 Pe PC-ul autorului, **Bitdefender Antivirus Plus** nu semnalează fișierul, dar protecția web Bitdefender a blocat descărcarea exe-ului simplu de pe GitHub („Dangerous page blocked”). De aceea, release-urile se publică ca arhivă `.zip`.
 
